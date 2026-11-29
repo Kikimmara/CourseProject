@@ -18,11 +18,10 @@ namespace WeatherApp
     /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly WeatherService _weatherService;
+        private readonly WeatherService _weatherService = new WeatherService();
         public MainWindow()
         {
             InitializeComponent();
-            _weatherService = new WeatherService(System.IO.File.ReadAllText("key.txt"));
         }
 
         private void ShowStatus(string message)

@@ -9,118 +9,57 @@ namespace WeatherApp
 {
     public class WeatherResponse
     {
-        [JsonPropertyName("coord")]
-        public required Coord  Coord {  get; set; }
+        public required string CityName { get; set; }
+        public required string Country { get; set; }
+        public double Temperature { get; set; }
+        public double FeelsLike { get; set; }
+        public int Humidity { get; set; }
+        public double WindSpeed { get; set; }
+        public required string Description { get; set; }
+    }
 
-        [JsonPropertyName("weather")]
-        public required List<Weather> Weather { get; set; }
+    public class GeocodingResponse
+    {
+        [JsonPropertyName("results")]
+        public List<GeocodingResult>? Results { get; set; }
+    }
 
-        [JsonPropertyName("main")]
-        public required Main Main { get; set; }
-
-        [JsonPropertyName("visibility")]
-        public int Visibility { get; set; }
-
-        [JsonPropertyName("wind")]
-        public required Wind Wind { get; set; }
-
-        [JsonPropertyName("clouds")]
-        public required Clouds Clouds { get; set; }
-
-        [JsonPropertyName("dt")]
-        public int Dt { get; set; }
-
-        [JsonPropertyName("sys")]
-        public required Sys Sys { get; set; }
-
-        [JsonPropertyName("timezone")]
-        public int Timezone { get; set; }
-
-        [JsonPropertyName("id")]
-        public int Id { get; set; }
-
+    public class GeocodingResult
+    {
         [JsonPropertyName("name")]
         public required string Name { get; set; }
+
+        [JsonPropertyName("latitude")]
+        public double Latitude { get; set; }
+
+        [JsonPropertyName("longitude")]
+        public double Longitude { get; set; }
+
+        [JsonPropertyName("country_code")]
+        public string? CountryCode { get; set; }
     }
 
-    public class Coord
+    public class ForecastResponse
     {
-        [JsonPropertyName("lon")]
-        public double Lon { get; set; }
-
-        [JsonPropertyName("lat")]
-        public double Lat { get; set; }
+        [JsonPropertyName("current")]
+        public CurrentWeather? Current { get; set; }
     }
 
-    public class Weather
+    public class CurrentWeather
     {
-        [JsonPropertyName("id")]
-        public int Id { get; set; }
+        [JsonPropertyName("temperature_2m")]
+        public double Temperature { get; set; }
 
-        [JsonPropertyName("main")]
-        public required string Main { get; set; }
+        [JsonPropertyName("apparent_temperature")]
+        public double ApparentTemperature { get; set; }
 
-        [JsonPropertyName("description")]
-        public required string Description { get; set; }
-
-        [JsonPropertyName("icon")]
-        public required string Icon { get; set; }
-    }
-
-    public class  Main
-    {
-        [JsonPropertyName("temp")]
-        public double Temp { get; set; }
-
-        [JsonPropertyName("feels_like")]
-        public double FeelsLike { get; set; }
-
-        [JsonPropertyName("temp_min")]
-        public double TempMin { get; set; }
-
-        [JsonPropertyName("temp_max")]
-        public double TempMax { get; set; }
-
-        [JsonPropertyName("pressure")]
-        public int Pressure { get; set; }
-
-        [JsonPropertyName("humidity")]
+        [JsonPropertyName("relative_humidity_2m")]
         public int Humidity { get; set; }
 
-        [JsonPropertyName("sea_level")]
-        public int SeaLevel { get; set; }
+        [JsonPropertyName("wind_speed_10m")]
+        public double WindSpeed { get; set; }
 
-        [JsonPropertyName("grnd_level")]
-        public int GrndLevel { get; set; }
-    }
-
-    public class Wind
-    {
-        [JsonPropertyName("speed")]
-        public double Speed { get; set; }
-
-        [JsonPropertyName("deg")]
-        public int Deg { get; set; }
-
-        [JsonPropertyName("gust")]
-        public double Gust { get; set; }
-    }
-
-    public class Clouds
-    {
-        [JsonPropertyName("all")]
-        public int All { get; set; }
-    }
-
-    public class Sys
-    {
-        [JsonPropertyName("country")]
-        public required string Country { get; set; }
-
-        [JsonPropertyName("sunrise")]
-        public int Sunrise { get; set; }
-
-        [JsonPropertyName("sunset")]
-        public int Sunset { get; set; }
+        [JsonPropertyName("weather_code")]
+        public int WeatherCode { get; set; }
     }
 }
