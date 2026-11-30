@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Security.Policy;
 using System.Text;
 using System.Text.Json; 
 using System.Threading.Tasks;
@@ -49,6 +48,10 @@ namespace WeatherApp
                     FeelsLike = current.ApparentTemperature,
                     Humidity = current.Humidity,
                     WindSpeed = current.WindSpeed,
+                    WindDirection = current.WindDirection,
+                    Pressure = current.Pressure,
+                    Precipitation = current.Precipitation,
+                    CloudCover = current.CloudCover,
                     Description = GetWeatherDescription(current.WeatherCode)
                 };
             }
@@ -83,13 +86,21 @@ namespace WeatherApp
                 "https://api.open-meteo.com/v1/forecast" +
                 $"?latitude={lat}&longitude={lon}" +
                 "&current=temperature_2m,relative_humidity_2m," +
-                "apparent_temperature,weather_code,wind_speed_10m" +
+                "apparent_temperature,precipitation,weather_code," +
+                "cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m" +
                 "&wind_speed_unit=ms&timezone=auto";
 
             ForecastResponse? response =
-                await _httpClient.GetFromJsonAsync<ForecastResponse>(url);
+            await _httpClient.GetFromJsonAsync<ForecastResponse>(url);
 
             return response ?? throw new Exception("Failed to read weather data.");
+        }
+
+        public static string GetWindDirection(double degrees)
+        {
+            string[] names = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+            int index = (int)Math.Round(degrees / 45.0) % 8;
+            return names[index];
         }
 
         public static string GetWeatherDescription(int code)

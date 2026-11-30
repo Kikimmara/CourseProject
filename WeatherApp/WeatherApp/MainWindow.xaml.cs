@@ -56,6 +56,10 @@ namespace WeatherApp
             FeelsLikeText.Text = $"{Math.Round(weather.FeelsLike)}°C";
             HumidityText.Text = $"{weather.Humidity}%";
             WindSpeedText.Text = $"{weather.WindSpeed} m/s";
+            WindDirectionText.Text =$"{WeatherService.GetWindDirection(weather.WindDirection)} ({Math.Round(weather.WindDirection)}°)";
+            PressureText.Text =$"{Math.Round(weather.Pressure)} hPa ({Math.Round(weather.Pressure * 0.750062)} mmHg)";
+            PrecipitationText.Text = $"{weather.Precipitation} mm";
+            CloudCoverText.Text = $"{Math.Round(weather.CloudCover)}%";
         }
 
         private async void SearchButton_Click(object sender, RoutedEventArgs e)
