@@ -6,6 +6,8 @@ using System.Security.Policy;
 using System.Text;
 using System.Text.Json; 
 using System.Threading.Tasks;
+using System.Globalization;
+using System.Net.Http.Json;
 
 namespace WeatherApp
 {
@@ -39,7 +41,7 @@ namespace WeatherApp
                 CurrentWeather current = forecast.Current
                     ?? throw new Exception("No current weather data.");
 
-                return new WeatherInfo
+                return new WeatherResponse
                 {
                     CityName = location.Name,
                     Country = location.CountryCode ?? "",

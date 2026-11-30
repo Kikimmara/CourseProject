@@ -41,30 +41,21 @@ namespace WeatherApp
 
         private void DisplayWeather(WeatherResponse weather)
         {
-            if (weather == null || weather.Weather == null || weather.Weather.Count == 0)
+            if (weather == null)
             {
                 ShowStatus("No weather data available");
                 return;
             }
-            try
-            {
-                StatusText.Visibility = Visibility.Collapsed;
-                WeatherPanel.Visibility = Visibility.Visible;
 
-                LocationNameText.Text = $"{weather.Name}, {weather.Sys.Country}";
-                TemperatureText.Text = $"{Math.Round(weather.Main.Temp)}°C";
-                DescriptionText.Text = ToTitleCase(weather.Weather[0].Description);
-                FeelsLikeText.Text = $"{Math.Round(weather.Main.FeelsLike)}°C";
-                HumidityText.Text = $"{weather.Main.Humidity}%";
-                WindSpeedText.Text = $"{weather.Wind.Speed} m/s";
+            StatusText.Visibility = Visibility.Collapsed;
+            WeatherPanel.Visibility = Visibility.Visible;
 
-                string iconUrl = WeatherService.GetWeatherIconUrl(weather.Weather[0].Icon);
-                WeatherIcon.Source = new BitmapImage(new Uri(iconUrl));
-            }
-            catch (Exception ex) 
-            {
-                ShowStatus($"Error displaying weather data: {ex.Message}");
-            }
+            LocationNameText.Text = $"{weather.CityName}, {weather.Country}";
+            TemperatureText.Text = $"{Math.Round(weather.Temperature)}°C";
+            DescriptionText.Text = weather.Description;
+            FeelsLikeText.Text = $"{Math.Round(weather.FeelsLike)}°C";
+            HumidityText.Text = $"{weather.Humidity}%";
+            WindSpeedText.Text = $"{weather.WindSpeed} m/s";
         }
 
         private async void SearchButton_Click(object sender, RoutedEventArgs e)
