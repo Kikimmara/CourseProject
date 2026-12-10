@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
-using System.Text.Json; 
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Globalization;
 using System.Net.Http.Json;
 
-namespace WeatherApp
+namespace WeatherApp.Services
 {
     public class WeatherService
     {
