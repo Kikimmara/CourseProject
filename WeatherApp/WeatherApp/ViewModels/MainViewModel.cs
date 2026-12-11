@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using WeatherApp.Services;
+using WeatherApp.Models;
 
 namespace WeatherApp.ViewModels
 {

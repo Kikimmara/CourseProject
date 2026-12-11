@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Globalization;
 using System.Net.Http.Json;
+using WeatherApp.Models;
 
 namespace WeatherApp.Services
 {
