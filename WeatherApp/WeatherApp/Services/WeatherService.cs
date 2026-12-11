@@ -140,5 +140,39 @@ namespace WeatherApp.Services
                 _ => "Unknown"
             };
         }
+
+        public async Task<(string City, List<DayForecastItem> Days)> GetDailyForecastAsync(
+    string locationName, int days = 7)
+        {
+            GeocodingResult location = await GetLocationAsync(locationName);
+
+            string lat = location.Latitude.ToString(CultureInfo.InvariantCulture);
+            string lon = location.Longitude.ToString(CultureInfo.InvariantCulture);
+
+            string url =
+                "https://api.open-meteo.com/v1/forecast" +
+                $"?latitude={lat}&longitude={lon}" +
+                "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum" +
+                $"&forecast_days={days}&timezone=auto";
+
+            var response = await _httpClient.GetFromJsonAsync<DailyForecastResponse>(url)
+                ?? throw new Exception("Failed to read forecast data.");
+            var d = response.Daily ?? throw new Exception("No daily data.");
+
+            var items = new List<DayForecastItem>();
+            for (int i = 0; i < d.Time.Count; i++)
+            {
+                var date = DateTime.Parse(d.Time[i], CultureInfo.InvariantCulture);
+                items.Add(new DayForecastItem
+                {
+                    Date = date.ToString("ddd, dd MMM", CultureInfo.InvariantCulture),
+                    Description = GetWeatherDescription(d.WeatherCode[i]),
+                    TempMax = $"{Math.Round(d.TempMax[i])}°",
+                    TempMin = $"{Math.Round(d.TempMin[i])}°",
+                    Precipitation = $"{d.PrecipitationSum[i]} mm"
+                });
+            }
+            return (location.Name, items);
+        }
     }
 }

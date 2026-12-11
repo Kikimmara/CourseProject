@@ -2,123 +2,23 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:viewModels="clr-namespace:WeatherApp.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:WeatherApp"
-        mc:Ignorable="d"
-        Title="Weather Application" Height="570" Width="400" WindowStartupLocation="CenterScreen" Background="DeepSkyBlue">
+        xmlns:views="clr-namespace:WeatherApp.Views.Controls"
+        Title="Weather Application" Height="570" Width="400"
+        WindowStartupLocation="CenterScreen" Background="DeepSkyBlue">
 
     <Window.DataContext>
         <viewModels:MainViewModel/>
     </Window.DataContext>
 
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
-        <Style x:Key="ModernButton" TargetType="Button">
-            <Setter Property="Background" Value="DarkSlateBlue"/>
-            <Setter Property="Foreground" Value="AliceBlue"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="15,8"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="White"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="ModernTextBox" TargetType="TextBox">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="Black"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ScrollViewer x:Name="PART_ContentHost"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <DataTemplate DataType="{x:Type viewModels:CurrentWeatherViewModel}">
+            <views:CurrentWeatherControl/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:ForecastViewModel}">
+            <views:ForecastControl/>
+        </DataTemplate>
     </Window.Resources>
-    
-    <!--Дописать Button, TextBlock(снизу) и TextBox-->
-    <DockPanel Margin="20">
-        <TextBlock DockPanel.Dock="Top" Text="Weather" FontSize="24" FontWeight="Bold" Foreground="AliceBlue" Margin="0,0,0,20"/>
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
-            <Button DockPanel.Dock="Right" Content="{Binding SearchButtonText}" Command="{Binding SearchCommand}" Style="{StaticResource ModernButton}" Height="45" Margin="10,0,0,0"/>
-            <TextBox Text="{Binding LocationName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" VerticalContentAlignment="Center">
-                <TextBox.InputBindings>
-                    <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
-                </TextBox.InputBindings>
-            </TextBox>
-        </DockPanel>
-        <TextBlock DockPanel.Dock="Top" FontSize="16" Margin="16,10" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" Text="{Binding StatusText}" Visibility="{Binding IsStatusVisible, Converter={StaticResource BoolToVisibility}}"/>
-
-
-        <Border DockPanel.Dock="Top" BorderThickness="2" BorderBrush="DarkSlateBlue" CornerRadius="12" Padding="20" d:Visibility="Visible" Visibility="{Binding IsWeatherVisible, Converter={StaticResource BoolToVisibility}}">
-            <StackPanel>
-                <TextBlock Text="{Binding LocationDisplay}" FontSize="20" FontWeight="SemiBold" Foreground="AliceBlue" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-                <TextBlock Text="{Binding TemperatureDisplay}" FontSize="48" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/>
-                <TextBlock Text="{Binding Description}" FontSize="18" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,25"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid.Resources>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="FontSize" Value="14"/>
-                            <Setter Property="Foreground" Value="White"/>
-                            <Setter Property="Margin" Value="0,0,0,6"/>
-                        </Style>
-                    </Grid.Resources>
-
-                    <TextBlock Grid.Row="0" Text="Feels Like"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding FeelsLikeDisplay}" HorizontalAlignment="Right"/>
-                    
-                    <TextBlock Grid.Row="1" Text="Humidity"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding HumidityDisplay}" HorizontalAlignment="Right"/>
-                    
-                    <TextBlock Grid.Row="2" Text="Wind Speed"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding WindSpeedDisplay}" HorizontalAlignment="Right"/>
-                    
-                    <TextBlock Grid.Row="3" Text="Wind Direction"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding WindDirectionDisplay}" HorizontalAlignment="Right"/>
-                    
-                    <TextBlock Grid.Row="4" Text="Pressure"/>
-                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding PressureDisplay}" HorizontalAlignment="Right"/>
-                    
-                    <TextBlock Grid.Row="5" Text="Precipitation"/>
-                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding PrecipitationDisplay}" HorizontalAlignment="Right"/>
-                    
-                    <TextBlock Grid.Row="6" Text="Cloud Cover"/>
-                    <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding CloudCoverDisplay}" HorizontalAlignment="Right"/>
-                </Grid>
-            </StackPanel>
-        </Border>
-    </DockPanel>
+    <Grid>
+        <ContentControl Content="{Binding CurrentViewModel}"/>
+    </Grid>
 </Window>

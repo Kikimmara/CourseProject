@@ -78,4 +78,37 @@ namespace WeatherApp.Models
         [JsonPropertyName("weather_code")]
         public int WeatherCode { get; set; }
     }
+
+    public class DailyData
+    {
+        [JsonPropertyName("time")]
+        public List<string> Time { get; set; } = new();
+
+        [JsonPropertyName("weather_code")]
+        public List<int> WeatherCode { get; set; } = new();
+
+        [JsonPropertyName("temperature_2m_max")]
+        public List<double> TempMax { get; set; } = new();
+
+        [JsonPropertyName("temperature_2m_min")]
+        public List<double> TempMin { get; set; } = new();
+
+        [JsonPropertyName("precipitation_sum")]
+        public List<double> PrecipitationSum { get; set; } = new();
+    }
+
+    public class DailyForecastResponse
+    {
+        [JsonPropertyName("daily")]
+        public DailyData? Daily { get; set; }
+    }
+
+    public class DayForecastItem
+    {
+        public string Date { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string TempMax { get; set; } = "";
+        public string TempMin { get; set; } = "";
+        public string Precipitation { get; set; } = "";
+    }
 }
