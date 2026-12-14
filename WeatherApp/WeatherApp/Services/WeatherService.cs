@@ -141,8 +141,7 @@ namespace WeatherApp.Services
             };
         }
 
-        public async Task<(string City, List<DayForecastItem> Days)> GetDailyForecastAsync(
-    string locationName, int days = 7)
+        public async Task<(string City, List<DayForecastItem> Days)> GetDailyForecastAsync(string locationName, int days = 7)
         {
             GeocodingResult location = await GetLocationAsync(locationName);
 
@@ -170,6 +169,47 @@ namespace WeatherApp.Services
                     TempMax = $"{Math.Round(d.TempMax[i])}°",
                     TempMin = $"{Math.Round(d.TempMin[i])}°",
                     Precipitation = $"{d.PrecipitationSum[i]} mm"
+                });
+            }
+            return (location.Name, items);
+        }
+
+        public async Task<(string City, List<HourForecastItem> Hours)> GetHourlyForecastAsync(string locationName, DateTime start, DateTime end)
+        {
+            GeocodingResult location = await GetLocationAsync(locationName);
+
+            string lat = location.Latitude.ToString(CultureInfo.InvariantCulture);
+            string lon = location.Longitude.ToString(CultureInfo.InvariantCulture);
+            string startStr = start.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+            string endStr = end.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+
+            string url =
+                "https://api.open-meteo.com/v1/forecast" +
+                $"?latitude={lat}&longitude={lon}" +
+                "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation," +
+                "cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,weather_code" +
+                $"&start_hour={startStr}&end_hour={endStr}" +
+                "&wind_speed_unit=ms&timezone=auto";
+
+            var response = await _httpClient.GetFromJsonAsync<HourlyForecastResponse>(url)
+                ?? throw new Exception("Failed to read hourly data.");
+            var h = response.Hourly ?? throw new Exception("No hourly data.");
+
+            var items = new List<HourForecastItem>();
+            for (int i = 0; i < h.Time.Count; i++)
+            {
+                var t = DateTime.Parse(h.Time[i], CultureInfo.InvariantCulture);
+                items.Add(new HourForecastItem
+                {
+                    Time = t.ToString("dd MMM HH:mm", CultureInfo.InvariantCulture),
+                    Description = GetWeatherDescription(h.WeatherCode[i]),
+                    Temperature = $"{Math.Round(h.Temperature[i])}°C",
+                    FeelsLike = $"{Math.Round(h.FeelsLike[i])}°C",
+                    Humidity = $"{h.Humidity[i]}%",
+                    Wind = $"{h.WindSpeed[i]} m/s {GetWindDirection(h.WindDirection[i])}",
+                    Pressure = $"{Math.Round(h.Pressure[i])} hPa",
+                    Precipitation = $"{h.Precipitation[i]} mm",
+                    CloudCover = $"{Math.Round(h.CloudCover[i])}%"
                 });
             }
             return (location.Name, items);

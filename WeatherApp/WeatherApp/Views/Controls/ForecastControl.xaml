@@ -18,32 +18,34 @@
                    TextWrapping="Wrap" TextAlignment="Center" FontSize="16"
                    Visibility="{Binding IsStatusVisible, Converter={StaticResource BoolToVisibility}}"/>
 
-        <ItemsControl ItemsSource="{Binding Days}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Border BorderBrush="DarkSlateBlue" BorderThickness="2"
-                            CornerRadius="8" Padding="10" Margin="0,0,0,8">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="{Binding Date}" FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Text="{Binding Description}" Foreground="White"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" HorizontalAlignment="Right">
-                                <TextBlock Foreground="White" FontSize="16" HorizontalAlignment="Right">
-                                    <Run Text="{Binding TempMax, Mode=OneWay}"/> /
-                                    <Run Text="{Binding TempMin, Mode=OneWay}"/>
-                                </TextBlock>
-                                <TextBlock Text="{Binding Precipitation}" Foreground="White"
-                                           HorizontalAlignment="Right"/>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Days}" Margin="0,0,15,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="DarkSlateBlue" BorderThickness="2"
+                CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Date}" FontWeight="SemiBold" Foreground="White"/>
+                                    <TextBlock Text="{Binding Description}" Foreground="White"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                    <TextBlock Foreground="White" FontSize="16" HorizontalAlignment="Right">
+                        <Run Text="{Binding TempMax, Mode=OneWay}"/> /
+                        <Run Text="{Binding TempMin, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Precipitation}" Foreground="White"
+                               HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
     </DockPanel>
 </UserControl>

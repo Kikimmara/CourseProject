@@ -15,11 +15,12 @@ namespace WeatherApp.ViewModels
     {
         private readonly WeatherService _service = new();
         private readonly CurrentWeatherViewModel _currentVm;
+        private PeriodSelectionViewModel? _periodVm;
         private object _currentViewModel;
 
         public MainViewModel()
         {
-            _currentVm = new CurrentWeatherViewModel(_service, ShowForecast);
+            _currentVm = new CurrentWeatherViewModel(_service, ShowForecast, ShowPeriodSelection);
             _currentViewModel = _currentVm;
         }
 
@@ -34,10 +35,20 @@ namespace WeatherApp.ViewModels
             }
         }
 
-        private void ShowForecast(string location) =>
-            CurrentViewModel = new ForecastViewModel(_service, location, ShowCurrent);
+        private void ShowForecast(string location) => CurrentViewModel = new ForecastViewModel(_service, location, ShowCurrent);
 
-        private void ShowCurrent() => CurrentViewModel = _currentVm; // тот же экземпляр, город сохранится
+        private void ShowPeriodSelection(string location)
+        {
+            _periodVm = new PeriodSelectionViewModel(location,
+                (start, end) => ShowPeriodWeather(location, start, end), ShowCurrent);
+            CurrentViewModel = _periodVm;
+        }
+
+        private void ShowPeriodWeather(string location, DateTime start, DateTime end) =>
+            CurrentViewModel = new PeriodWeatherViewModel(_service, location, start, end,
+                () => CurrentViewModel = _periodVm!);
+
+        private void ShowCurrent() => CurrentViewModel = _currentVm;
 
         public event PropertyChangedEventHandler? PropertyChanged;
     }

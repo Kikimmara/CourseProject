@@ -111,4 +111,36 @@ namespace WeatherApp.Models
         public string TempMin { get; set; } = "";
         public string Precipitation { get; set; } = "";
     }
+
+    public class HourlyData
+    {
+        [JsonPropertyName("time")] public List<string> Time { get; set; } = new();
+        [JsonPropertyName("temperature_2m")] public List<double> Temperature { get; set; } = new();
+        [JsonPropertyName("apparent_temperature")] public List<double> FeelsLike { get; set; } = new();
+        [JsonPropertyName("relative_humidity_2m")] public List<double> Humidity { get; set; } = new();
+        [JsonPropertyName("precipitation")] public List<double> Precipitation { get; set; } = new();
+        [JsonPropertyName("cloud_cover")] public List<double> CloudCover { get; set; } = new();
+        [JsonPropertyName("pressure_msl")] public List<double> Pressure { get; set; } = new();
+        [JsonPropertyName("wind_speed_10m")] public List<double> WindSpeed { get; set; } = new();
+        [JsonPropertyName("wind_direction_10m")] public List<double> WindDirection { get; set; } = new();
+        [JsonPropertyName("weather_code")] public List<int> WeatherCode { get; set; } = new();
+    }
+
+    public class HourlyForecastResponse
+    {
+        [JsonPropertyName("hourly")] public HourlyData? Hourly { get; set; }
+    }
+
+    public class HourForecastItem
+    {
+        public string Time { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string Temperature { get; set; } = "";
+        public string FeelsLike { get; set; } = "";
+        public string Humidity { get; set; } = "";
+        public string Wind { get; set; } = "";
+        public string Pressure { get; set; } = "";
+        public string Precipitation { get; set; } = "";
+        public string CloudCover { get; set; } = "";
+    }
 }

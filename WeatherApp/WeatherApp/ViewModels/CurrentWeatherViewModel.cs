@@ -174,6 +174,26 @@ namespace WeatherApp.ViewModels
             }
         }
 
+        private readonly Action<string> _showPeriod;
+
+        public CurrentWeatherViewModel(WeatherService service,
+            Action<string> showForecast, Action<string> showPeriod)
+        {
+            _weatherService = service;
+            _showForecast = showForecast;
+            _showPeriod = showPeriod;
+
+            SearchCommand = new AsyncRelayCommand(SearchAsync, () => !IsBusy);
+            ShowForecastCommand = new RelayCommand(
+                () => _showForecast(LocationName.Trim()),
+                () => !string.IsNullOrWhiteSpace(LocationName));
+            ShowPeriodCommand = new RelayCommand(
+                () => _showPeriod(LocationName.Trim()),
+                () => !string.IsNullOrWhiteSpace(LocationName));
+        }
+
+        public ICommand ShowPeriodCommand { get; }
+
         private void UpdateWeather(WeatherResponse weather)
         {
             LocationDisplay = $"{weather.CityName}, {weather.Country}";
