@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -11,10 +9,14 @@ using WeatherApp.Services;
 
 namespace WeatherApp.ViewModels
 {
-    public class CurrentWeatherViewModel : INotifyPropertyChanged
+    public class CurrentWeatherViewModel : ViewModelBase
     {
         private readonly WeatherService _weatherService;
         private readonly Action<string> _showForecast;
+        private readonly Action<string> _showPeriod;
+
+        private string _lastLocation = "";
+        private string _lastUpdated = "";
 
         private string _locationName = "";
         private string _statusText = "Enter a location name and click Search";
@@ -33,19 +35,36 @@ namespace WeatherApp.ViewModels
         private string _precipitationDisplay = "";
         private string _cloudCoverDisplay = "";
 
-        public CurrentWeatherViewModel(WeatherService service, Action<string> showForecast)
+        public CurrentWeatherViewModel(WeatherService service, Action<string> showForecast, Action<string> showPeriod)
         {
             _weatherService = service;
             _showForecast = showForecast;
+            _showPeriod = showPeriod;
 
             SearchCommand = new AsyncRelayCommand(SearchAsync, () => !IsBusy);
             ShowForecastCommand = new RelayCommand(
                 () => _showForecast(LocationName.Trim()),
                 () => !string.IsNullOrWhiteSpace(LocationName));
+            ShowPeriodCommand = new RelayCommand(
+                () => _showPeriod(LocationName.Trim()),
+                () => !string.IsNullOrWhiteSpace(LocationName));
+
+            RefreshCommand = new AsyncRelayCommand(
+                () => LoadWeatherAsync(_lastLocation, true),
+                () => !IsBusy && !string.IsNullOrEmpty(_lastLocation));
         }
 
+
+        public ICommand ShowPeriodCommand { get; }
         public ICommand SearchCommand { get; }
         public ICommand ShowForecastCommand { get; }
+        public ICommand RefreshCommand { get; }
+
+        public string LastUpdated
+        {
+            get => _lastUpdated;
+            set => SetProperty(ref _lastUpdated, value);
+        }
 
         public string LocationName
         {
@@ -148,51 +167,52 @@ namespace WeatherApp.ViewModels
             if (string.IsNullOrWhiteSpace(LocationName))
                 return;
 
+            await LoadWeatherAsync(LocationName.Trim());
+        }
+
+        private async Task LoadWeatherAsync(string location, bool isRefresh = false)
+        {
             IsBusy = true;
-            IsWeatherVisible = false;
-            StatusText = "Fetching weather data...";
-            IsStatusVisible = true;
+
+            if (isRefresh)
+            {
+                LastUpdated = "Updating...";
+            }
+            else
+            {
+                IsWeatherVisible = false;
+                StatusText = "Fetching weather data...";
+                IsStatusVisible = true;
+            }
 
             try
             {
-                WeatherResponse weather =
-                    await _weatherService.GetWeatherAsync(LocationName.Trim());
+                WeatherResponse weather = await _weatherService.GetWeatherAsync(location);
 
                 UpdateWeather(weather);
+                _lastLocation = location;
+                LastUpdated = $"Updated: {DateTime.Now:HH:mm:ss}";
 
                 IsWeatherVisible = true;
                 IsStatusVisible = false;
             }
             catch (Exception ex)
             {
-                StatusText = $"Error: {ex.Message}";
-                IsStatusVisible = true;
+                if (isRefresh)
+                {
+                    LastUpdated = $"Update failed: {ex.Message}";
+                }
+                else
+                {
+                    StatusText = $"Error: {ex.Message}";
+                    IsStatusVisible = true;
+                }
             }
             finally
             {
                 IsBusy = false;
             }
         }
-
-        private readonly Action<string> _showPeriod;
-
-        public CurrentWeatherViewModel(WeatherService service,
-            Action<string> showForecast, Action<string> showPeriod)
-        {
-            _weatherService = service;
-            _showForecast = showForecast;
-            _showPeriod = showPeriod;
-
-            SearchCommand = new AsyncRelayCommand(SearchAsync, () => !IsBusy);
-            ShowForecastCommand = new RelayCommand(
-                () => _showForecast(LocationName.Trim()),
-                () => !string.IsNullOrWhiteSpace(LocationName));
-            ShowPeriodCommand = new RelayCommand(
-                () => _showPeriod(LocationName.Trim()),
-                () => !string.IsNullOrWhiteSpace(LocationName));
-        }
-
-        public ICommand ShowPeriodCommand { get; }
 
         private void UpdateWeather(WeatherResponse weather)
         {
@@ -202,6 +222,7 @@ namespace WeatherApp.ViewModels
             FeelsLikeDisplay = $"{Math.Round(weather.FeelsLike)}°C";
             HumidityDisplay = $"{weather.Humidity}%";
             WindSpeedDisplay = $"{weather.WindSpeed} m/s";
+
             WindDirectionDisplay =
                 $"{WeatherService.GetWindDirection(weather.WindDirection)} " +
                 $"({Math.Round(weather.WindDirection)}°)";
@@ -211,21 +232,5 @@ namespace WeatherApp.ViewModels
             PrecipitationDisplay = $"{weather.Precipitation} mm";
             CloudCoverDisplay = $"{Math.Round(weather.CloudCover)}%";
         }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        protected bool SetProperty<T>(
-            ref T field, T value, [CallerMemberName] string? name = null)
-        {
-            if (Equals(field, value))
-                return false;
-
-            field = value;
-            OnPropertyChanged(name);
-            return true;
-        }
-
-        protected void OnPropertyChanged([CallerMemberName] string? name = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }

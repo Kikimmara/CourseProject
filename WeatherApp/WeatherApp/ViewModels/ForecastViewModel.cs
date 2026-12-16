@@ -12,10 +12,11 @@ using WeatherApp.Services;
 
 namespace WeatherApp.ViewModels
 {
-    public class ForecastViewModel : INotifyPropertyChanged
+    public class ForecastViewModel : ViewModelBase
     {
         private readonly WeatherService _service;
         private readonly string _location;
+        private bool _isLoading;
 
         private string _title = "";
         private string _statusText = "Loading...";
@@ -26,11 +27,13 @@ namespace WeatherApp.ViewModels
             _service = service;
             _location = location;
             BackCommand = new RelayCommand(goBack);
+            RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !_isLoading);
             _ = LoadAsync();
         }
 
         public ObservableCollection<DayForecastItem> Days { get; } = new();
         public ICommand BackCommand { get; }
+        public ICommand RefreshCommand { get; }
 
         public string Title { get => _title; set => SetProperty(ref _title, value); }
         public string StatusText { get => _statusText; set => SetProperty(ref _statusText, value); }
@@ -38,6 +41,10 @@ namespace WeatherApp.ViewModels
 
         private async Task LoadAsync()
         {
+            _isLoading = true;
+            StatusText = "Loading...";
+            IsStatusVisible = true;
+
             try
             {
                 var (city, items) = await _service.GetDailyForecastAsync(_location, 7);
@@ -50,15 +57,10 @@ namespace WeatherApp.ViewModels
             {
                 StatusText = $"Error: {ex.Message}";
             }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-        protected bool SetProperty<T>(ref T field, T value, [CallerMemberName] string? name = null)
-        {
-            if (Equals(field, value)) return false;
-            field = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-            return true;
+            finally
+            {
+                _isLoading = false;
+            }
         }
     }
 }
