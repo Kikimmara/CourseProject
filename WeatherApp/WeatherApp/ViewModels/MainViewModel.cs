@@ -17,10 +17,11 @@ namespace WeatherApp.ViewModels
         private readonly CurrentWeatherViewModel _currentVm;
         private PeriodSelectionViewModel? _periodVm;
         private object _currentViewModel;
+        private readonly HistoryService _history = new();
 
         public MainViewModel()
         {
-            _currentVm = new CurrentWeatherViewModel(_service, ShowForecast, ShowPeriodSelection);
+            _currentVm = new CurrentWeatherViewModel(_service, _history, ShowForecast, ShowPeriodSelection, ShowHistory);
             _currentViewModel = _currentVm;
         }
 
@@ -34,6 +35,8 @@ namespace WeatherApp.ViewModels
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentViewModel)));
             }
         }
+
+        private void ShowHistory() => CurrentViewModel = new HistoryViewModel(_history, ShowCurrent);
 
         private void ShowForecast(string location) => CurrentViewModel = new ForecastViewModel(_service, location, ShowCurrent);
 

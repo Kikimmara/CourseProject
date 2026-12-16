@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:viewModels="clr-namespace:WeatherApp.ViewModels"
         xmlns:views="clr-namespace:WeatherApp.Views.Controls"
-        Title="Weather Application" Height="735" Width="400"
+        Title="Weather Application" Height="780" Width="400"
         WindowStartupLocation="CenterScreen" Background="DeepSkyBlue">
 
     <Window.DataContext>
@@ -26,7 +26,11 @@
         <DataTemplate DataType="{x:Type viewModels:PeriodWeatherViewModel}">
             <views:PeriodWeatherControl/>
         </DataTemplate>
-        
+
+        <DataTemplate DataType="{x:Type viewModels:HistoryViewModel}">
+            <views:HistoryControl/>
+        </DataTemplate>
+
     </Window.Resources>
     <Grid>
         <ContentControl Content="{Binding CurrentViewModel}"/>

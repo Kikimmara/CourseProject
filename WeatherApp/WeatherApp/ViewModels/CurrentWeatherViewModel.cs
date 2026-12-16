@@ -14,6 +14,8 @@ namespace WeatherApp.ViewModels
         private readonly WeatherService _weatherService;
         private readonly Action<string> _showForecast;
         private readonly Action<string> _showPeriod;
+        private readonly HistoryService _history;
+        private readonly Action _showHistory;
 
         private string _lastLocation = "";
         private string _lastUpdated = "";
@@ -35,11 +37,19 @@ namespace WeatherApp.ViewModels
         private string _precipitationDisplay = "";
         private string _cloudCoverDisplay = "";
 
-        public CurrentWeatherViewModel(WeatherService service, Action<string> showForecast, Action<string> showPeriod)
+        public ICommand ShowHistoryCommand { get; }
+        public ICommand ShowPeriodCommand { get; }
+        public ICommand SearchCommand { get; }
+        public ICommand ShowForecastCommand { get; }
+        public ICommand RefreshCommand { get; }
+
+        public CurrentWeatherViewModel(WeatherService service, HistoryService history, Action<string> showForecast, Action<string> showPeriod, Action showHistory)
         {
             _weatherService = service;
+            _history = history;
             _showForecast = showForecast;
             _showPeriod = showPeriod;
+            _showHistory = showHistory;
 
             SearchCommand = new AsyncRelayCommand(SearchAsync, () => !IsBusy);
             ShowForecastCommand = new RelayCommand(
@@ -52,13 +62,9 @@ namespace WeatherApp.ViewModels
             RefreshCommand = new AsyncRelayCommand(
                 () => LoadWeatherAsync(_lastLocation, true),
                 () => !IsBusy && !string.IsNullOrEmpty(_lastLocation));
+
+            ShowHistoryCommand = new RelayCommand(_showHistory);
         }
-
-
-        public ICommand ShowPeriodCommand { get; }
-        public ICommand SearchCommand { get; }
-        public ICommand ShowForecastCommand { get; }
-        public ICommand RefreshCommand { get; }
 
         public string LastUpdated
         {
@@ -192,6 +198,17 @@ namespace WeatherApp.ViewModels
                 UpdateWeather(weather);
                 _lastLocation = location;
                 LastUpdated = $"Updated: {DateTime.Now:HH:mm:ss}";
+
+                if (!isRefresh)
+                {
+                    _history.Add(new HistoryItem
+                    {
+                        SearchedAt = DateTime.Now,
+                        Location = $"{weather.CityName}, {weather.Country}",
+                        Temperature = TemperatureDisplay,
+                        Description = weather.Description
+                    });
+                }
 
                 IsWeatherVisible = true;
                 IsStatusVisible = false;
