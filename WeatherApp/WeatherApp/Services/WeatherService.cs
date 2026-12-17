@@ -14,11 +14,19 @@ namespace WeatherApp.Services
     public class WeatherService : IWeatherService
     {
         private readonly HttpClient _httpClient;
-        public WeatherService() : this(new HttpClient()) { }
+        private readonly WeatherRepository? _repository;
 
-        public WeatherService(HttpClient httpClient)
+        public WeatherService() : this(new HttpClient(), null) { }
+
+        public WeatherService(HttpClient httpClient) : this(httpClient, null) { }
+
+        public WeatherService(WeatherRepository repository)
+            : this(new HttpClient(), repository) { }
+
+        public WeatherService(HttpClient httpClient, WeatherRepository repository)
         {
             _httpClient = httpClient;
+            _repository = repository;
         }
 
         public async Task<WeatherResponse> GetWeatherAsync(string locationName)
