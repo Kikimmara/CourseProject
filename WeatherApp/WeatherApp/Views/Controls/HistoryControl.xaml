@@ -21,33 +21,34 @@
                    TextAlignment="Center"
                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}"/>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding Items}" Margin="0,0,10,0">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border BorderBrush="DarkSlateBlue" BorderThickness="2"
-                                CornerRadius="8" Padding="10" Margin="0,0,0,8">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
+        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}" Background="Transparent" BorderThickness="0" 
+                 HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 Margin="0,0,10,0">
+            
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="DarkSlateBlue" BorderThickness="2" CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel>
+                                <TextBlock Text="{Binding Location}" FontWeight="SemiBold"
+                                   FontSize="16" Foreground="White"/>
                                 
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Location}" FontWeight="SemiBold"
-                                               FontSize="16" Foreground="White"/>
-                                    <TextBlock Text="{Binding Description}" Foreground="White"/>
-                                    <TextBlock Text="{Binding SearchedAtText}" FontSize="12"
-                                               Foreground="AliceBlue"/>
-                                </StackPanel>
+                                <TextBlock Text="{Binding Description}" Foreground="White"/>
                                 
-                                <TextBlock Grid.Column="1" Text="{Binding Temperature}" FontSize="22"
-                                           Foreground="White" VerticalAlignment="Center"/>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+                                <TextBlock Text="{Binding SearchedAtText}" FontSize="12" Foreground="AliceBlue"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="1" Text="{Binding Temperature}" FontSize="22" Foreground="White" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </DockPanel>
 </UserControl>

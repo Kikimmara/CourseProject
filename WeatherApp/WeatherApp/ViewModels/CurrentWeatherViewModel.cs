@@ -11,10 +11,10 @@ namespace WeatherApp.ViewModels
 {
     public class CurrentWeatherViewModel : ViewModelBase
     {
-        private readonly WeatherService _weatherService;
+        private readonly IWeatherService _weatherService;
         private readonly Action<string> _showForecast;
         private readonly Action<string> _showPeriod;
-        private readonly HistoryService _history;
+        private readonly IHistoryService _history;
         private readonly Action _showHistory;
 
         private string _lastLocation = "";
@@ -43,7 +43,7 @@ namespace WeatherApp.ViewModels
         public ICommand ShowForecastCommand { get; }
         public ICommand RefreshCommand { get; }
 
-        public CurrentWeatherViewModel(WeatherService service, HistoryService history, Action<string> showForecast, Action<string> showPeriod, Action showHistory)
+        public CurrentWeatherViewModel(IWeatherService service, IHistoryService history, Action<string> showForecast, Action<string> showPeriod, Action showHistory)
         {
             _weatherService = service;
             _history = history;
@@ -64,6 +64,8 @@ namespace WeatherApp.ViewModels
                 () => !IsBusy && !string.IsNullOrEmpty(_lastLocation));
 
             ShowHistoryCommand = new RelayCommand(_showHistory);
+
+            _history.Items.CollectionChanged += (_, _) => OnPropertyChanged(nameof(RecentLocations));
         }
 
         public string LastUpdated
@@ -204,9 +206,11 @@ namespace WeatherApp.ViewModels
                     _history.Add(new HistoryItem
                     {
                         SearchedAt = DateTime.Now,
+                        Query = location,
                         Location = $"{weather.CityName}, {weather.Country}",
                         Temperature = TemperatureDisplay,
-                        Description = weather.Description
+                        Description = weather.Description,
+                        Weather = weather
                     });
                 }
 
@@ -229,6 +233,33 @@ namespace WeatherApp.ViewModels
             {
                 IsBusy = false;
             }
+        }
+
+        public IEnumerable<string> RecentLocations =>
+            _history.Items
+                .Select(i => string.IsNullOrEmpty(i.Query) ? i.Location : i.Query)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(10);
+
+        public void ShowSaved(HistoryItem item)
+        {
+            string query = !string.IsNullOrEmpty(item.Query)
+                ? item.Query
+                : item.Weather?.CityName ?? item.Location.Split(',')[0].Trim();
+
+            LocationName = query;
+
+            if (item.Weather == null)
+            {
+                SearchCommand.Execute(null);
+                return;
+            }
+
+            UpdateWeather(item.Weather);
+            _lastLocation = query;
+            LastUpdated = $"Saved: {item.SearchedAtText}";
+            IsWeatherVisible = true;
+            IsStatusVisible = false;
         }
 
         private void UpdateWeather(WeatherResponse weather)

@@ -11,22 +11,15 @@ using WeatherApp.Models;
 
 namespace WeatherApp.Services
 {
-    public class WeatherService
+    public class WeatherService : IWeatherService
     {
-        private readonly HttpClient _httpClient = new();
-        //private readonly string _apiKey = apiKey;
-        //private const string BaseUrl = "https://api.openweathermap.org/data/2.5/weather";
+        private readonly HttpClient _httpClient;
+        public WeatherService() : this(new HttpClient()) { }
 
-
-        //private static string ConvertQParamsToString(Dictionary<string, string> queryParams)
-        //{
-        //    return string.Join(
-        //        "&",
-        //        queryParams.Select(kvp =>
-        //            $"{Uri.EscapeDataString(kvp.Key)} = {Uri.EscapeDataString(kvp.Value)}"
-        //        )
-        //    );
-        //}
+        public WeatherService(HttpClient httpClient)
+        {
+            _httpClient = httpClient;
+        }
 
         public async Task<WeatherResponse> GetWeatherAsync(string locationName)
         {

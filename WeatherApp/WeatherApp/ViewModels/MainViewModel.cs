@@ -36,7 +36,13 @@ namespace WeatherApp.ViewModels
             }
         }
 
-        private void ShowHistory() => CurrentViewModel = new HistoryViewModel(_history, ShowCurrent);
+        private void ShowHistory() => CurrentViewModel = new HistoryViewModel(_history, ShowCurrent, ShowHistoryItem);
+
+        private void ShowHistoryItem(HistoryItem item)
+        {
+            _currentVm.ShowSaved(item);
+            CurrentViewModel = _currentVm;
+        }
 
         private void ShowForecast(string location) => CurrentViewModel = new ForecastViewModel(_service, location, ShowCurrent);
 

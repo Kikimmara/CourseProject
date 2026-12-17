@@ -14,7 +14,7 @@ namespace WeatherApp.ViewModels
 {
     public class ForecastViewModel : ViewModelBase
     {
-        private readonly WeatherService _service;
+        private readonly IWeatherService _service;
         private readonly string _location;
         private bool _isLoading;
 
@@ -22,7 +22,7 @@ namespace WeatherApp.ViewModels
         private string _statusText = "Loading...";
         private bool _isStatusVisible = true;
 
-        public ForecastViewModel(WeatherService service, string location, Action goBack)
+        public ForecastViewModel(IWeatherService service, string location, Action goBack)
         {
             _service = service;
             _location = location;

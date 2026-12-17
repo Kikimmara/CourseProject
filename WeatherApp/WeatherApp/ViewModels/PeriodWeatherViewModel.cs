@@ -15,7 +15,7 @@ namespace WeatherApp.ViewModels
         public ICommand BackCommand { get; }
         public ICommand RefreshCommand { get; }
 
-        private readonly WeatherService _service;
+        private readonly IWeatherService _service;
         private readonly string _location;
         private readonly DateTime _start, _end;
         private bool _isLoading;
@@ -24,7 +24,7 @@ namespace WeatherApp.ViewModels
         private string _statusText = "Loading...";
         private bool _isStatusVisible = true;
 
-        public PeriodWeatherViewModel(WeatherService service, string location, DateTime start, DateTime end, Action goBack)
+        public PeriodWeatherViewModel(IWeatherService service, string location, DateTime start, DateTime end, Action goBack)
         {
             _service = service;
             _location = location;

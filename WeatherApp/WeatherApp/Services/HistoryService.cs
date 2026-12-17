@@ -10,18 +10,24 @@ using WeatherApp.Models;
 
 namespace WeatherApp.Services
 {
-    public class HistoryService
+    public class HistoryService : IHistoryService
     {
-        private const int MaxItems = 50;
+        public const int MaxItems = 50;
 
-        private readonly string _path = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "WeatherApp", "history.json");
+        private readonly string _path;
 
         public ObservableCollection<HistoryItem> Items { get; } = new();
 
         public HistoryService()
+            : this(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "WeatherApp", "history.json"))
         {
+        }
+
+        public HistoryService(string path)
+        {
+            _path = path;
             Load();
         }
 
