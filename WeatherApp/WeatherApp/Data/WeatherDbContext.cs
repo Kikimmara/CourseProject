@@ -11,36 +11,28 @@ namespace WeatherApp.Data
 {
     public class WeatherDbContext : DbContext
     {
+        public static readonly string DbPath =
+            Path.Combine(AppContext.BaseDirectory, "weather.db");
+
+        public WeatherDbContext()
+        {
+            Database.EnsureCreated();
+            System.Diagnostics.Debug.WriteLine($"DB PATH: {DbPath}");
+
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            var connectionString = $"Data Source={DbPath}";
+            optionsBuilder.UseSqlite(connectionString);
+            optionsBuilder.LogTo(
+                msg => System.Diagnostics.Debug.WriteLine(msg),
+                new[] { DbLoggerCategory.Database.Command.Name },
+                Microsoft.Extensions.Logging.LogLevel.Information);
+        }
+
         public DbSet<Settlement> Settlements => Set<Settlement>();
         public DbSet<WeatherRecord> WeatherRecords => Set<WeatherRecord>();
         public DbSet<SearchHistory> SearchHistory => Set<SearchHistory>();
-
-        public static string DbPath => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "WeatherApp", "weather.db");
-
-        protected override void OnConfiguring(DbContextOptionsBuilder options)
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(DbPath)!);
-            options.UseSqlite($"Data Source={DbPath}");
-        }
-
-        protected override void OnModelCreating(ModelBuilder model)
-        {
-            model.Entity<Settlement>()
-                 .HasIndex(s => new { s.Name, s.CountryCode });
-
-            model.Entity<Settlement>()
-                 .HasMany(s => s.WeatherRecords)
-                 .WithOne(w => w.Settlement!)
-                 .HasForeignKey(w => w.SettlementId)
-                 .OnDelete(DeleteBehavior.Cascade);
-
-            model.Entity<SearchHistory>()
-                 .HasOne(h => h.Settlement)
-                 .WithMany(s => s.Searches)
-                 .HasForeignKey(h => h.SettlementId)
-                 .OnDelete(DeleteBehavior.SetNull);
-        }
     }
 }

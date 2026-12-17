@@ -14,15 +14,18 @@ namespace WeatherApp.ViewModels
     public class MainViewModel : INotifyPropertyChanged
     {
         private readonly WeatherService _service = new();
+        private readonly WeatherRepository _repository;
         private readonly CurrentWeatherViewModel _currentVm;
         private PeriodSelectionViewModel? _periodVm;
         private object _currentViewModel;
         private readonly HistoryService _history = new();
 
-        public MainViewModel()
+        public MainViewModel(WeatherRepository repository)
         {
             _currentVm = new CurrentWeatherViewModel(_service, _history, ShowForecast, ShowPeriodSelection, ShowHistory);
             _currentViewModel = _currentVm;
+            _repository = repository;
+
         }
 
         public object CurrentViewModel

@@ -6,10 +6,6 @@
         Title="Weather Application" Height="780" Width="400"
         WindowStartupLocation="CenterScreen" Background="DeepSkyBlue">
 
-    <Window.DataContext>
-        <viewModels:MainViewModel/>
-    </Window.DataContext>
-
     <Window.Resources>
         
         <DataTemplate DataType="{x:Type viewModels:CurrentWeatherViewModel}">
